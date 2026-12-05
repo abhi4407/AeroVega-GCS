@@ -4,8 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09070e">
+<meta name="description" content="Official AeroVega Ground Control Station. Mission planning, MAVLink telemetry and vehicle configuration.">
 <title>AeroVega GCS | Official Website</title>
 <link rel="icon" href="favicon.png">
+
 <style>
 :root {
     --purple: #9254df;
@@ -18,7 +21,11 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html {
     scroll-behavior: smooth;
+    scroll-padding-top: 100px;
 }
 
 body {
@@ -38,8 +45,8 @@ nav {
     flex-wrap: wrap;
     gap: 20px;
     padding: 18px 7%;
-    background: rgba(9,7,14,.85);
-    backdrop-filter: blur(20px);
+    background: rgba(9,7,14,.92);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid #ffffff12;
 }
 
@@ -91,6 +98,7 @@ nav a:hover {
     color: var(--light);
     background: #9254df12;
     font-size: 13px;
+    letter-spacing: 1px;
 }
 
 .hero-logo {
@@ -119,14 +127,16 @@ h1 span {
 
 .button {
     display: inline-block;
-    background: linear-gradient(135deg,#a26bea,#6830b5);
+    background: linear-gradient(
+        135deg,#a26bea,#6830b5
+    );
     color: white;
     text-decoration: none;
     padding: 16px 34px;
     border-radius: 12px;
     font-weight: 600;
     box-shadow: 0 8px 30px #7136c544;
-    transition: .25s;
+    transition: transform .2s, box-shadow .2s;
 }
 
 .button:hover {
@@ -134,10 +144,20 @@ h1 span {
     box-shadow: 0 12px 40px #9254df66;
 }
 
+a:focus-visible {
+    outline: 2px solid var(--light);
+    outline-offset: 5px;
+}
+
 .meta {
     margin-top: 16px;
     color: var(--muted);
     font-size: 13px;
+}
+
+.meta a {
+    color: var(--light);
+    text-decoration: none;
 }
 
 section {
@@ -172,11 +192,11 @@ section {
     border: 1px solid #9254df25;
     border-radius: 18px;
     padding: 30px;
-    transition: .25s;
+    transition: transform .2s, border-color .2s;
 }
 
 .card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: #9254df88;
 }
 
@@ -210,8 +230,57 @@ section {
     border-bottom: 1px solid #ffffff12;
 }
 
+.requirement:last-child {
+    border-bottom: none;
+}
+
 .requirement span {
     color: var(--muted);
+}
+
+.release-card {
+    max-width: 850px;
+    margin: auto;
+}
+
+.release-card:hover {
+    transform: none;
+}
+
+.release-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #ffffff12;
+}
+
+.release-header h3 {
+    margin: 0;
+}
+
+.release-date {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.release-notes {
+    color: var(--muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.9;
+    font-size: 15px;
+}
+
+.release-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--light);
+    text-decoration: none;
+    font-size: 14px;
 }
 
 .download {
@@ -237,15 +306,59 @@ footer a {
 @media(max-width:600px) {
     nav {
         justify-content: center;
+        padding: 14px 4%;
+        gap: 10px;
     }
+
+    nav > div:last-child {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
     nav a {
-        margin: 0 8px;
+        margin: 0;
+        font-size: 12px;
     }
+
     .hero {
         min-height: 75vh;
+        padding: 60px 20px;
     }
+
+    .hero-logo {
+        width: 150px;
+    }
+
     section {
         padding: 60px 6%;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .button {
+        padding: 14px 25px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .button, .card {
+        transition: none;
+    }
+
+    .button:hover, .card:hover {
+        transform: none;
     }
 }
 </style>
@@ -255,7 +368,8 @@ footer a {
 
 <nav>
     <div class="brand">
-        <img src="favicon.png" alt="AeroVega">
+        <img src="favicon.png" alt="AeroVega"
+             width="44" height="44">
         AEROVEGA GCS
     </div>
 
@@ -263,13 +377,17 @@ footer a {
         <a href="#home">Home</a>
         <a href="#features">Features</a>
         <a href="#requirements">Requirements</a>
+        <a href="#releases">What's New</a>
         <a href="#download">Download</a>
     </div>
 </nav>
 
 <header class="hero" id="home">
 
-    <div class="version">VERSION 1.0.0</div>
+    <div class="version" id="hero-version"
+         aria-live="polite">
+        WINDOWS RELEASE
+    </div>
 
     <img class="hero-logo"
          src="favicon.png"
@@ -286,12 +404,13 @@ footer a {
     </p>
 
     <a class="button"
-       href="https://github.com/abhi4407/AeroVega-GCS/releases/download/v1.0.0/AeroVega_GCS_Setup_v1.0.0.exe">
+       id="hero-download"
+       href="https://github.com/abhi4407/AeroVega-GCS/releases/latest">
         ↓ Download for Windows
     </a>
 
-    <div class="meta">
-        Windows 10/11 · 64-bit · Version 1.0.0
+    <div class="meta" id="hero-meta">
+        Windows 10/11 · 64-bit
     </div>
 
     <div class="meta">
@@ -383,7 +502,7 @@ footer a {
 
         <div class="requirement">
             <strong>Internet</strong>
-            <span>Required for online maps</span>
+            <span>Online maps and release checks</span>
         </div>
 
         <div class="requirement">
@@ -395,6 +514,43 @@ footer a {
 
 </section>
 
+<section id="releases">
+
+    <h2 class="section-title">What's New</h2>
+
+    <p class="subtitle">
+        Latest improvements and software releases.
+    </p>
+
+    <article class="card release-card">
+
+        <div class="release-header">
+            <h3 id="release-title">
+                Latest AeroVega GCS Release
+            </h3>
+
+            <span class="release-date"
+                  id="release-date">
+                Checking release information...
+            </span>
+        </div>
+
+        <div class="release-notes"
+             id="release-notes"
+             aria-live="polite">
+            Loading the latest release information.
+        </div>
+
+        <a class="release-link"
+           id="release-link"
+           href="https://github.com/abhi4407/AeroVega-GCS/releases/latest">
+            View full release on GitHub →
+        </a>
+
+    </article>
+
+</section>
+
 <section id="download" class="download">
 
     <h2 class="section-title">
@@ -402,26 +558,34 @@ footer a {
     </h2>
 
     <p class="subtitle">
-        Download the AeroVega GCS initial Windows release.
+        Download the latest AeroVega GCS Windows release.
     </p>
 
     <a class="button"
-       href="https://github.com/abhi4407/AeroVega-GCS/releases/download/v1.0.0/AeroVega_GCS_Setup_v1.0.0.exe">
+       id="main-download"
+       href="https://github.com/abhi4407/AeroVega-GCS/releases/latest">
         ↓ Download AeroVega GCS
     </a>
 
+    <div class="meta" id="download-meta">
+        Windows Installer · 64-bit
+    </div>
+
+    <div class="meta" id="download-size"></div>
+
     <div class="meta">
-        Version 1.0.0 · Windows Installer
+        Development and team-testing software.
+        Complete ground testing before flight operations.
+    </div>
+
+    <div class="meta" id="release-status"
+         aria-live="polite">
+        Checking latest version...
     </div>
 
     <div class="meta">
-        Initial development and team-testing release.
-    </div>
-
-    <div class="meta">
-        <a style="color:#c4a1ff"
-           href="https://github.com/abhi4407/AeroVega-GCS/releases">
-           View all releases
+        <a href="https://github.com/abhi4407/AeroVega-GCS/releases">
+            View all releases
         </a>
     </div>
 
@@ -435,6 +599,255 @@ footer a {
     </a>
 </footer>
 
+<script>
+"use strict";
+
+const REPOSITORY = "abhi4407/AeroVega-GCS";
+
+const RELEASE_PAGE =
+    `https://github.com/${REPOSITORY}/releases/latest`;
+
+const RELEASE_API =
+    `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
+
+function setText(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function setLink(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.href = value;
+    }
+}
+
+function isOfficialReleaseURL(value) {
+    try {
+        const url = new URL(value);
+
+        return url.protocol === "https:" &&
+               url.hostname === "github.com" &&
+               url.pathname.startsWith(
+                   `/${REPOSITORY}/releases/`
+               );
+    } catch {
+        return false;
+    }
+}
+
+function formatDate(value) {
+    if (!value) return "Release date unavailable";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Release date unavailable";
+    }
+
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function formatSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) {
+        return "";
+    }
+
+    return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
+function cleanReleaseNotes(notes) {
+    if (!notes) {
+        return "View the GitHub release for more information.";
+    }
+
+    return String(notes)
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/\*\*/g, "")
+        .replace(/`/g, "")
+        .replace(/^[-*]\s+/gm, "• ")
+        .trim();
+}
+
+function showRelease(release) {
+
+    const tag = String(release.tag_name || "");
+
+    if (!/^v?\d+\.\d+\.\d+$/.test(tag)) {
+        throw new Error("Unexpected release version");
+    }
+
+    const version = tag.replace(/^v/i, "");
+
+    const assets = Array.isArray(release.assets)
+        ? release.assets
+        : [];
+
+    const expectedName =
+        `AeroVega_GCS_Setup_v${version}.exe`;
+
+    const installer = assets.find(asset =>
+        asset.name === expectedName &&
+        isOfficialReleaseURL(asset.browser_download_url)
+    );
+
+    const releaseURL =
+        isOfficialReleaseURL(release.html_url)
+            ? release.html_url
+            : RELEASE_PAGE;
+
+    const downloadURL = installer
+        ? installer.browser_download_url
+        : releaseURL;
+
+    setText("hero-version", `VERSION ${version}`);
+
+    setText(
+        "hero-meta",
+        `Windows 10/11 · 64-bit · Version ${version}`
+    );
+
+    setText(
+        "download-meta",
+        `Version ${version} · Windows Installer`
+    );
+
+    setText(
+        "release-title",
+        release.name || `AeroVega GCS v${version}`
+    );
+
+    setText(
+        "release-date",
+        formatDate(release.published_at)
+    );
+
+    setText(
+        "release-notes",
+        cleanReleaseNotes(release.body)
+    );
+
+    setText(
+        "download-size",
+        installer ? formatSize(installer.size) : ""
+    );
+
+    setLink("hero-download", downloadURL);
+    setLink("main-download", downloadURL);
+    setLink("release-link", releaseURL);
+
+    if (installer) {
+
+        setText(
+            "release-status",
+            "Latest published release"
+        );
+
+    } else {
+
+        setText(
+            "release-status",
+            "Visit GitHub to view available release files."
+        );
+
+    }
+}
+
+function showFallback() {
+
+    setText("hero-version", "WINDOWS RELEASE");
+
+    setText(
+        "hero-meta",
+        "Windows 10/11 · 64-bit"
+    );
+
+    setText(
+        "download-meta",
+        "Windows Installer · 64-bit"
+    );
+
+    setText(
+        "release-date",
+        "Release information unavailable"
+    );
+
+    setText(
+        "release-notes",
+        "Visit GitHub Releases to view the latest version, improvements and available downloads."
+    );
+
+    setText(
+        "release-status",
+        "Automatic version check unavailable. Download through GitHub."
+    );
+
+    setLink("hero-download", RELEASE_PAGE);
+    setLink("main-download", RELEASE_PAGE);
+    setLink("release-link", RELEASE_PAGE);
+}
+
+async function loadLatestRelease() {
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        6000
+    );
+
+    try {
+
+        const response = await fetch(RELEASE_API, {
+            method: "GET",
+            headers: {
+                "Accept": "application/vnd.github+json"
+            },
+            signal: controller.signal,
+            cache: "no-cache"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `GitHub API returned ${response.status}`
+            );
+        }
+
+        const release = await response.json();
+
+        if (release.draft || release.prerelease) {
+            throw new Error("Not a regular release");
+        }
+
+        showRelease(release);
+
+    } catch (error) {
+
+        console.warn(
+            "AeroVega release check:",
+            error.message
+        );
+
+        showFallback();
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+}
+
+loadLatestRelease();
+
+</script>
+
 </body>
 </html>
-
